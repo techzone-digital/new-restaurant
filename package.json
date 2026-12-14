@@ -1,0 +1,22 @@
+{
+  "name": "new-restaurant",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@emailjs/browser": "^5.0.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "react-router-dom": "^7.18.7",
+    "tailwindcss": "^4.3.5"
+  }
+}
