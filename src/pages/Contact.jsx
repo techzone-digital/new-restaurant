@@ -13,6 +13,14 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [toast, setToast] = useState(null)
+
+  const showToast = (type, message) => {
+    setToast({ type, message })
+    setTimeout(() => {
+      setToast((prev) => (prev?.message === message ? null : prev))
+    }, 4000)
+  }
 
   const validate = () => {
     const newErrors = {}
@@ -52,17 +60,9 @@ export default function Contact() {
       return
     }
 
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-
-    if (!serviceId || !templateId || !publicKey) {
-      setSubmitted(false)
-      setSubmitError(
-        'Email service is not configured yet. Please set the EmailJS environment variables.'
-      )
-      return
-    }
+    const serviceId = 'service_9eztqyp'
+    const templateId = 'template_r6w4yh2'
+    const publicKey = 'MnsSQdJGPz5_-4NZ-'
 
     setErrors({})
     setSubmitted(false)
@@ -74,18 +74,24 @@ export default function Contact() {
         serviceId,
         templateId,
         {
-          from_name: formData.name.trim(),
-          from_email: formData.email.trim(),
+          name: formData.name.trim(),
+          email: formData.email.trim(),
           message: formData.message.trim(),
+          title: `Message from ${formData.name.trim()}`,
+          time: new Date().toLocaleString(),
         },
         publicKey
       )
       setSubmitted(true)
       setFormData(INITIAL_FORM)
-    } catch {
-      setSubmitError(
+      showToast('success', 'Thank you! Your message has been sent.')
+    } catch (err) {
+      const apiError =
+        err?.text ||
+        err?.message ||
         'Failed to send your message. Please try again later.'
-      )
+      setSubmitError(apiError)
+      showToast('error', apiError)
     } finally {
       setIsSubmitting(false)
     }
@@ -100,6 +106,27 @@ export default function Contact() {
 
   return (
     <div className="py-14 sm:py-20 bg-[#FDFBF7]">
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg text-sm font-medium transition-all ${
+            toast.type === 'success'
+              ? 'bg-[#1B3B2B] text-[#FDFBF7]'
+              : 'bg-red-600 text-white'
+          }`}
+        >
+          <span>{toast.message}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Close notification"
+            className="opacity-80 hover:opacity-100 font-bold leading-none"
+          >
+            ✕
+          </button>
+        </div>
+      )}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
@@ -117,7 +144,7 @@ export default function Contact() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           {/* Restaurant Info */}
-          <div className="bg-[#1B3B2B] text-[#FDFBF7] rounded-2xl p-8 space-y-6 h-fit shadow-md">
+          <div className="order-2 lg:order-1 bg-[#1B3B2B] text-[#FDFBF7] rounded-2xl p-8 space-y-6 h-fit shadow-md">
             <div>
               <h2 className="font-serif text-2xl font-semibold mb-2">
                 Visit Olive &amp; Oak
@@ -168,7 +195,7 @@ export default function Contact() {
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-2 bg-[#F5EFE6] rounded-2xl p-6 sm:p-10 border border-[#E8DFD3] shadow-sm">
+          <div className="order-1 lg:order-2 lg:col-span-2 bg-[#F5EFE6] rounded-2xl p-6 sm:p-10 border border-[#E8DFD3] shadow-sm">
             {submitted && (
               <div
                 role="alert"
